@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CONTRAT WSDL du service bancaire de paiement des billets.
+  Rôle dans le scénario : la BANQUE, qui valide le paiement d'une réservation.
+
+  Approche "contract-first" (top-down), comme le TP Axis2 avec Addition.wsdl :
+  on écrit d'abord le contrat, puis on implémente le serveur qui le respecte.
+
+  Un WSDL est composé de 5 parties, qui répondent chacune à une question :
+    1. <types>     QUELLES données ?      (schéma XSD des messages)
+    2. <message>   QUELS messages ?       (entrée / sortie de chaque opération)
+    3. <portType>  QUELLES opérations ?   (l'interface abstraite)
+    4. <binding>   COMMENT ?              (SOAP 1.1 sur HTTP, style document/literal)
+    5. <service>   OÙ ?                   (l'URL du service)
+-->
+<definitions name="TrainPaymentService"
+             targetNamespace="http://ensiie.fr/trains"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://ensiie.fr/trains"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- 1. TYPES -->
+  <types>
+    <xsd:schema targetNamespace="http://ensiie.fr/trains" elementFormDefault="qualified">
+
+      <xsd:complexType name="Train">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+          <xsd:element name="numero" type="xsd:string"/>
+          <xsd:element name="type" type="xsd:string"/>
+          <xsd:element name="gareDepart" type="xsd:string"/>
+          <xsd:element name="gareArrivee" type="xsd:string"/>
+          <xsd:element name="heureDepart" type="xsd:string"/>
+          <xsd:element name="heureArrivee" type="xsd:string"/>
+          <xsd:element name="retardMin" type="xsd:int"/>
+          <xsd:element name="quai" type="xsd:string"/>
+          <xsd:element name="placesDispo" type="xsd:int"/>
+          <xsd:element name="prix" type="xsd:double"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- Opération 1 : GetTrain (requête commune du benchmark) -->
+      <xsd:element name="GetTrainRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetTrainResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="train" type="tns:Train"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- Opération 2 : PayReservation (requête spécifique : paiement bancaire) -->
+      <xsd:element name="PayReservationRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="reservationId" type="xsd:int"/>
+          <xsd:element name="numeroCarte" type="xsd:string"/>
+          <xsd:element name="montant" type="xsd:double"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="PayReservationResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="reservationId" type="xsd:int"/>
+          <xsd:element name="statut" type="xsd:string"/>
+          <xsd:element name="montant" type="xsd:double"/>
+          <xsd:element name="transactionId" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- 2. MESSAGES -->
+  <message name="GetTrainInput"><part name="parameters" element="tns:GetTrainRequest"/></message>
+  <message name="GetTrainOutput"><part name="parameters" element="tns:GetTrainResponse"/></message>
+  <message name="PayReservationInput"><part name="parameters" element="tns:PayReservationRequest"/></message>
+  <message name="PayReservationOutput"><part name="parameters" element="tns:PayReservationResponse"/></message>
+
+  <!-- 3. PORTTYPE -->
+  <portType name="TrainPaymentPortType">
+    <operation name="GetTrain">
+      <input message="tns:GetTrainInput"/>
+      <output message="tns:GetTrainOutput"/>
+    </operation>
+    <operation name="PayReservation">
+      <input message="tns:PayReservationInput"/>
+      <output message="tns:PayReservationOutput"/>
+    </operation>
+  </portType>
+
+  <!-- 4. BINDING -->
+  <binding name="TrainPaymentBinding" type="tns:TrainPaymentPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetTrain">
+      <soap:operation soapAction="http://ensiie.fr/trains/GetTrain"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="PayReservation">
+      <soap:operation soapAction="http://ensiie.fr/trains/PayReservation"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- 5. SERVICE -->
+  <service name="TrainPaymentService">
+    <port name="TrainPaymentPort" binding="tns:TrainPaymentBinding">
+      <soap:address location="http://localhost:8001/soap"/>
+    </port>
+  </service>
+</definitions>

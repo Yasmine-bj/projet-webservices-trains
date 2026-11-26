@@ -1,0 +1,54 @@
+// CONTRAT gRPC du service de trains (Protocol Buffers, proto3).
+// Rôle dans le scénario : SUIVI DES TRAINS EN TEMPS RÉEL (tableau d'affichage, appli).
+//
+// À partir de ce fichier, protoc génère le code client ET serveur dans de
+// nombreux langages (Python, Java, Go, C++, C#...). Commande (depuis le dossier du projet) :
+//   python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. grpc_service/trains.proto
+//
+// Les numéros (= 1, = 2...) identifient les champs dans le message binaire :
+// ce sont eux qui circulent sur le réseau, pas les noms. D'où la compacité de Protobuf.
+
+syntax = "proto3";
+
+package trains;
+
+message Train {
+  int32 id = 1;
+  string numero = 2;
+  string type = 3;
+  string gare_depart = 4;
+  string gare_arrivee = 5;
+  string heure_depart = 6;
+  string heure_arrivee = 7;
+  int32 retard_min = 8;
+  string quai = 9;
+  int32 places_dispo = 10;
+  double prix = 11;
+}
+
+message TrainRequest {
+  int32 id = 1;
+}
+
+message SuiviRequest {
+  int32 id = 1;
+  double intervalle_s = 2;   // temps entre deux mises à jour (0 = par défaut, 1 s)
+}
+
+message Position {
+  int32 train_id = 1;
+  string numero = 2;
+  string gare_actuelle = 3;
+  string prochaine_gare = 4;
+  int32 retard_min = 5;
+  int32 progression = 6;     // en %
+  string statut = 7;         // DEPART, EN_ROUTE, ARRIVE
+}
+
+service TrainService {
+  // Unary : une requête -> une réponse. REQUÊTE COMMUNE du benchmark.
+  rpc GetTrain (TrainRequest) returns (Train);
+
+  // Server streaming : une requête -> un FLUX de positions, envoyées au fil du trajet.
+  rpc SuivreTrain (SuiviRequest) returns (stream Position);
+}

@@ -1,0 +1,5 @@
+technologie,requete_octets,reponse_octets,moyenne_ms,mediane_ms
+SOAP (XML),244,620,1.930,1.671
+REST (JSON),0,207,2.980,2.467
+GraphQL (JSON),128,220,12.126,11.818
+gRPC (Protobuf),2,79,1.966,1.958

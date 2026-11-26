@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn>=0.29
+requests>=2.31
+strawberry-graphql>=0.230
+grpcio>=1.62
+grpcio-tools>=1.62
+lxml>=5.0
+zeep>=4.2
